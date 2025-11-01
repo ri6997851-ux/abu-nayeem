@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin - Messages</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;padding:16px}
+    .msg{border:1px solid #ddd;padding:10px;margin:8px 0;border-radius:6px}
+    .meta{color:#555;font-size:13px;margin-bottom:6px}
+    .subject{font-weight:600}
+  </style>
+</head>
+<body>
+  <h2>Incoming messages (auto-refresh every 2s)</h2>
+  <div id="list">Loading...</div>
+
+  <script>
+    const list = document.getElementById('list');
+    async function load() {
+      try {
+        const r = await fetch('/messages');
+        const arr = await r.json();
+        if (!arr.length) { list.innerHTML = '<i>No messages yet</i>'; return; }
+        list.innerHTML = arr.map(m => `
+          <div class="msg">
+            <div class="meta"><strong>${escapeHtml(m.name)}</strong> — <span class="subject">${escapeHtml(m.subject)}</span> <span style="float:right">${(new Date(m.ts)).toLocaleString()}</span></div>
+            <div>${escapeHtml(m.message).replace(/\n/g,'<br>')}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        list.innerHTML = '<i>Error loading messages</i>';
+      }
+    }
+    function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    load();
+    setInterval(load, 2000);
+  </script>
+</body>
+</html>

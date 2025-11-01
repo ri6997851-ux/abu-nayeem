@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Write & Send</title>
+</head>
+<body>
+  <h2>Write a message</h2>
+  <form id="form">
+    <div>
+      <label>Your name (optional)</label><br>
+      <input name="name" placeholder="Name">
+    </div>
+    <div>
+      <label>Subject (optional)</label><br>
+      <input name="subject" placeholder="Subject">
+    </div>
+    <div>
+      <label>Message</label><br>
+      <textarea name="message" rows="6" cols="60" placeholder="Type your message"></textarea>
+    </div>
+    <div>
+      <button type="submit">Send</button>
+    </div>
+  </form>
+
+  <script>
+    const f = document.getElementById('form');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const data = {
+        name: f.name.value,
+        subject: f.subject.value,
+        message: f.message.value
+      };
+      if (!data.message.trim()) { alert('Message খালি রাখতে পারবে না।'); return; }
+      try {
+        const r = await fetch('/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const j = await r.json();
+        if (j.success) {
+          alert('Message sent. Thanks!');
+          f.message.value = '';
+          f.subject.value = '';
+          f.name.value = '';
+        } else {
+          alert('Error: ' + (j.error || 'server error'));
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    };
+  </script>
+</body>
+</html>
